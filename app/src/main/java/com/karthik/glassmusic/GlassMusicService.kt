@@ -2,7 +2,9 @@
 package com.karthik.glassmusic
 
 import androidx.media3.common.AudioAttributes
+import androidx.annotation.OptIn
 import androidx.media3.common.C
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
@@ -11,6 +13,7 @@ class GlassMusicService : MediaSessionService() {
 
     private var mediaSession: MediaSession? = null
 
+    @OptIn(UnstableApi::class)
     override fun onCreate() {
         super.onCreate()
 
@@ -24,6 +27,8 @@ class GlassMusicService : MediaSessionService() {
                 true
             )
             .setHandleAudioBecomingNoisy(true)
+            // Keeps streaming songs playing when the screen is off
+            .setWakeMode(C.WAKE_MODE_NETWORK)
             .build()
 
         // Create the media session

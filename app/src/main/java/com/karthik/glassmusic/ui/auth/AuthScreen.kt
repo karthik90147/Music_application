@@ -12,6 +12,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.karthik.glassmusic.ui.glass.GlassBackdrop
+import com.karthik.glassmusic.ui.glass.glass
 
 @Composable
 fun AuthScreen(
@@ -26,10 +28,16 @@ fun AuthScreen(
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
 
+    GlassBackdrop(artUri = null)
+
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .systemBarsPadding()
+            .imePadding()
             .verticalScroll(rememberScrollState())
+            .padding(20.dp)
+            .glass()
             .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
