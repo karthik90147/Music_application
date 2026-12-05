@@ -70,5 +70,6 @@ dependencies {
 
     // Glass UI: image loading and icons
     implementation("io.coil-kt:coil-compose:2.7.0")
+    implementation("dev.chrisbanes.haze:haze:1.6.10")
     implementation("androidx.compose.material:material-icons-extended:1.7.8")
 }

@@ -1,5 +1,7 @@
 package com.karthik.glassmusic.ui.glass
 
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -13,6 +15,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -28,6 +32,10 @@ import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import coil.size.Precision
 import com.karthik.glassmusic.Track
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.HazeStyle
+import dev.chrisbanes.haze.HazeTint
+import dev.chrisbanes.haze.hazeEffect
 
 val Accent = Color(0xFFFF5C8A)
 val Muted = Color(0xB3FFFFFF)
@@ -69,38 +77,68 @@ fun Modifier.glass(shape: Shape = RoundedCornerShape(24.dp), strength: Float = 0
             shape
         )
 
-/**
- * Full screen background made from the current artwork. Decoding it very small
- * and stretching it gives a soft blur on every Android version.
- */
+/** Full screen blurred artwork that cross-fades when the song changes. */
 @Composable
 fun GlassBackdrop(artUri: String?, modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    Box(
-        modifier
-            .fillMaxSize()
-            .background(Night)
-            .background(Brush.linearGradient(listOf(Color(0xFF4A1F4F), Night, Color(0xFF102A4C))))
-    ) {
-        if (artUri != null) {
-            val request = remember(artUri) {
-                ImageRequest.Builder(context)
-                    .data(artUri)
-                    .size(24)
-                    .precision(Precision.EXACT)
-                    .crossfade(true)
-                    .build()
+    Box(modifier.fillMaxSize().background(Night)) {
+        Crossfade(targetState = artUri, animationSpec = tween(700), label = "backdrop") { art ->
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(Brush.linearGradient(listOf(Color(0xFF4A1F4F), Night, Color(0xFF102A4C))))
+            ) {
+                if (art != null) {
+                    // Small decode plus blur. Older Android skips blur() but stays soft.
+                    val request = remember(art) {
+                        ImageRequest.Builder(context)
+                            .data(art)
+                            .size(64)
+                            .precision(Precision.EXACT)
+                            .build()
+                    }
+                    AsyncImage(
+                        model = request,
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize().scale(1.3f).blur(60.dp)
+                    )
+                }
             }
-            AsyncImage(
-                model = request,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize()
-            )
         }
-        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.55f)))
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        listOf(Color.Black.copy(alpha = 0.28f), Color.Black.copy(alpha = 0.58f))
+                    )
+                )
+        )
     }
 }
+
+/** Real frosted glass: blurs whatever is drawn behind this panel. */
+fun Modifier.frosted(haze: HazeState, shape: Shape): Modifier =
+    this
+        .clip(shape)
+        .hazeEffect(
+            state = haze,
+            style = HazeStyle(
+                backgroundColor = Night,
+                tints = listOf(HazeTint(Color.White.copy(alpha = 0.10f))),
+                blurRadius = 32.dp,
+                // Used where blur is not supported, so text never shows through.
+                fallbackTint = HazeTint(Color(0xF0222230))
+            )
+        )
+        .border(
+            1.dp,
+            Brush.linearGradient(
+                listOf(Color.White.copy(alpha = 0.45f), Color.White.copy(alpha = 0.08f))
+            ),
+            shape
+        )
 
 @Composable
 fun Artwork(artUri: String?, modifier: Modifier = Modifier, corner: Dp = 12.dp) {

@@ -9,6 +9,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -32,6 +33,8 @@ import com.karthik.glassmusic.player.rememberPlayerState
 import com.karthik.glassmusic.scanDeviceMusic
 import com.karthik.glassmusic.toTrack
 import com.karthik.glassmusic.ui.glass.*
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -74,23 +77,27 @@ fun MainScreen(onLogout: () -> Unit) {
     }
 
     val current = player.current
+    val haze = rememberHazeState()
 
     Box(Modifier.fillMaxSize()) {
-        GlassBackdrop(current?.artUri)
+        // Everything in here is what the glass panels blur.
+        Box(Modifier.fillMaxSize().hazeSource(haze)) {
+            GlassBackdrop(current?.artUri)
 
-        Box(Modifier.fillMaxSize().statusBarsPadding()) {
-            when (tab) {
-                0 -> HomeScreen(online, store, player, onLogout)
-                1 -> SearchScreen(online, store, player, localTracks) { addTarget = it }
-                else -> LibraryScreen(
-                    store = store,
-                    player = player,
-                    localTracks = localTracks,
-                    hasPermission = hasPermission,
-                    onRequestPermission = { launcher.launch(permission) },
-                    onRefresh = { rescan++ },
-                    onAddToPlaylist = { addTarget = it }
-                )
+            Box(Modifier.fillMaxSize().statusBarsPadding()) {
+                when (tab) {
+                    0 -> HomeScreen(online, store, player, onLogout)
+                    1 -> SearchScreen(online, store, player, localTracks) { addTarget = it }
+                    else -> LibraryScreen(
+                        store = store,
+                        player = player,
+                        localTracks = localTracks,
+                        hasPermission = hasPermission,
+                        onRequestPermission = { launcher.launch(permission) },
+                        onRefresh = { rescan++ },
+                        onAddToPlaylist = { addTarget = it }
+                    )
+                }
             }
         }
 
@@ -109,14 +116,14 @@ fun MainScreen(onLogout: () -> Unit) {
                 )
             }
             if (current != null) {
-                MiniPlayer(player, current) { showPlayer = true }
+                MiniPlayer(player, current, haze) { showPlayer = true }
                 Spacer(Modifier.height(8.dp))
             }
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 12.dp)
-                    .glass(RoundedCornerShape(26.dp), 0.14f)
+                    .padding(horizontal = 20.dp)
+                    .frosted(haze, RoundedCornerShape(34.dp))
                     .padding(6.dp)
             ) {
                 listOf(
@@ -128,7 +135,10 @@ fun MainScreen(onLogout: () -> Unit) {
                     Column(
                         Modifier
                             .weight(1f)
-                            .clip(RoundedCornerShape(20.dp))
+                            .clip(RoundedCornerShape(28.dp))
+                            .background(
+                                if (tab == index) Color.White.copy(alpha = 0.14f) else Color.Transparent
+                            )
                             .clickable { tab = index }
                             .padding(vertical = 8.dp),
                         horizontalAlignment = Alignment.CenterHorizontally

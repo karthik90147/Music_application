@@ -26,23 +26,34 @@ import androidx.media3.common.Player
 import com.karthik.glassmusic.Track
 import com.karthik.glassmusic.player.PlayerState
 import com.karthik.glassmusic.ui.glass.*
+import dev.chrisbanes.haze.HazeState
 
 @Composable
-fun MiniPlayer(player: PlayerState, track: Track, onOpen: () -> Unit) {
+fun MiniPlayer(
+    player: PlayerState,
+    track: Track,
+    haze: HazeState,
+    onOpen: () -> Unit
+) {
     Row(
         Modifier
             .fillMaxWidth()
             .padding(horizontal = 12.dp)
-            .glass(RoundedCornerShape(20.dp), 0.14f)
+            .frosted(haze, RoundedCornerShape(24.dp))
             .clickable(onClick = onOpen)
             .padding(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Artwork(track.artUri, Modifier.size(46.dp), 12.dp)
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            Text(track.title, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(track.artist, color = Muted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Row(
+            Modifier.weight(1f).swipeToSkip(player),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Artwork(track.artUri, Modifier.size(46.dp), 12.dp)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(track.title, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(track.artist, color = Muted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
         }
         IconButton(onClick = player::toggle) {
             Icon(
@@ -109,7 +120,10 @@ fun NowPlayingScreen(
                 IconButton(onClick = onAddToPlaylist) { Icon(Icons.Filled.Add, "Add to playlist") }
             }
 
-            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+            Box(
+                Modifier.weight(1f).fillMaxWidth().swipeToSkip(player),
+                contentAlignment = Alignment.Center
+            ) {
                 Artwork(
                     track.artUri,
                     Modifier

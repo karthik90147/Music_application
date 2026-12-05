@@ -50,6 +50,12 @@ class PlayerState {
     }
 
     fun next() { controller?.seekToNext() }
+
+    // Used by swiping: always changes song, unlike previous(), which may restart it.
+    fun hasNext(): Boolean = controller?.hasNextMediaItem() == true
+    fun hasPrevious(): Boolean = controller?.hasPreviousMediaItem() == true
+    fun skipForward() { controller?.let { it.seekToNextMediaItem(); it.play() } }
+    fun skipBack() { controller?.let { it.seekToPreviousMediaItem(); it.play() } }
     fun previous() { controller?.seekToPrevious() }
     fun seekTo(ms: Long) { controller?.seekTo(ms); position = ms }
     fun toggleShuffle() { controller?.let { it.shuffleModeEnabled = !it.shuffleModeEnabled } }
