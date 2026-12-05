@@ -8,7 +8,7 @@ import org.json.JSONObject
 data class MusicPlaylist(
     val id: String,
     val name: String,
-    val songIds: List<Long>
+    val songIds: List<String>
 )
 
 class PlaylistStorage(context: Context) {
@@ -33,7 +33,7 @@ class PlaylistStorage(context: Context) {
                     id = item.getString("id"),
                     name = item.getString("name"),
                     songIds = (0 until songArray.length()).map {
-                        songArray.getLong(it)
+                        songArray.getString(it)
                     }
                 )
             }
