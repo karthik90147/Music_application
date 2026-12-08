@@ -13,3 +13,5 @@
 .externalNativeBuild
 .cxx
 local.properties
+glassmusic-backend/.env
+glassmusic-backend/node_modules/
